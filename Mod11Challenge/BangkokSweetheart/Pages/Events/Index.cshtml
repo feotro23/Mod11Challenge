@@ -1,0 +1,128 @@
+@page
+@model BangkokSweetheart.Pages.Events.IndexModel
+@{
+    ViewData["Title"] = "Manage Events";
+}
+
+<div class="flex-between" style="margin-bottom: 1.5rem;">
+    <div>
+        <h1>Manage Events</h1>
+        <p class="text-muted">
+            Admin dashboard — manage database events and view synced calendar events.
+        </p>
+    </div>
+    <a asp-page="/Events/Create" class="btn btn-primary">+ Add New Event</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@* ===== DATABASE EVENTS (Editable) ===== *@
+<h2 class="section-title" style="margin-bottom: 1rem;">Database Events</h2>
+
+@if (Model.DbEvents.Any())
+{
+    <div class="table-container" style="margin-bottom: 2rem;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Event Name</th>
+                    <th>Date</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var evt in Model.DbEvents)
+                {
+                    <tr>
+                        <td><strong>@evt.Name</strong></td>
+                        <td>@evt.StartDate.ToString("MMM d, yyyy h:mm tt")</td>
+                        <td>@evt.Location</td>
+                        <td>
+                            @if (evt.IsPublished)
+                            {
+                                <span class="badge badge-available">Published</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-soldout">Draft</span>
+                            }
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a asp-page="/Events/Edit" asp-route-id="@evt.Id"
+                                   class="btn btn-sm btn-outline">Edit</a>
+                                <a asp-page="/Events/Delete" asp-route-id="@evt.Id"
+                                   class="btn btn-sm btn-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info" style="margin-bottom: 2rem;">
+        No events in the database yet. Click "Add New Event" to create one, or they'll sync from the calendar below.
+    </div>
+}
+
+@* ===== iCAL CALENDAR EVENTS (Read-only, synced from boss's Apple Calendar) ===== *@
+<h2 class="section-title" style="margin-bottom: 0.5rem;">Calendar Events (Synced)</h2>
+<p class="text-muted" style="font-size: 0.85rem; margin-bottom: 1rem;">
+    These events are pulled from the linked Apple Calendar. They update automatically and are read-only here.
+</p>
+
+@if (Model.CalendarEvents.Any())
+{
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Event Name</th>
+                    <th>Date</th>
+                    <th>End</th>
+                    <th>Location</th>
+                    <th>Source</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var evt in Model.CalendarEvents)
+                {
+                    <tr>
+                        <td><strong>@evt.Name</strong></td>
+                        <td>@evt.StartDate.ToString("MMM d, yyyy h:mm tt")</td>
+                        <td>@evt.EndDate.ToString("h:mm tt")</td>
+                        <td>@evt.Location</td>
+                        <td>
+                            <span class="badge" style="background: var(--bs-ube-light); color: white;">iCal</span>
+                        </td>
+                        <td>
+                            <form method="post" asp-page-handler="Import" style="display:inline;">
+                                <input type="hidden" name="name" value="@evt.Name" />
+                                <input type="hidden" name="description" value="@evt.Description" />
+                                <input type="hidden" name="location" value="@evt.Location" />
+                                <input type="hidden" name="startDate" value="@evt.StartDate.ToString("o")" />
+                                <input type="hidden" name="endDate" value="@evt.EndDate.ToString("o")" />
+                                <button type="submit" class="btn btn-sm btn-primary">Import & Edit</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        No upcoming events found in the linked calendar.
+    </div>
+}

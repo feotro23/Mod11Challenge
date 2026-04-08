@@ -1,0 +1,112 @@
+@page "{id:int}"
+@model BangkokSweetheart.Pages.Events.EditModel
+@{
+    ViewData["Title"] = $"Edit: {Model.Event.Name}";
+}
+
+<h1>Edit Event</h1>
+<p class="text-muted">Update details for <strong>@Model.Event.Name</strong>.</p>
+
+<div class="form-container">
+    <form method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        @* Hidden fields for ID and CreatedAt *@
+        <input type="hidden" asp-for="Event.Id" />
+        <input type="hidden" asp-for="Event.CreatedAt" />
+
+        @* Event Name *@
+        <div class="form-group">
+            <label asp-for="Event.Name">Event Name <span style="color:#C62828;">*</span></label>
+            <input asp-for="Event.Name" class="form-control" />
+            <span asp-validation-for="Event.Name" class="field-validation-error"></span>
+        </div>
+
+        @* Description *@
+        <div class="form-group">
+            <label asp-for="Event.Description">
+                Description <span style="color:#C62828;">*</span>
+            </label>
+            <textarea asp-for="Event.Description" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Event.Description" class="field-validation-error"></span>
+        </div>
+
+        @* Location *@
+        <div class="form-group">
+            <label asp-for="Event.Location">Location <span style="color:#C62828;">*</span></label>
+            <input asp-for="Event.Location" class="form-control" />
+            <span asp-validation-for="Event.Location" class="field-validation-error"></span>
+        </div>
+
+        @* Start Date & Time *@
+        <div class="form-group">
+            <label asp-for="Event.StartDate">Start Date & Time <span style="color:#C62828;">*</span></label>
+            <input asp-for="Event.StartDate" class="form-control" type="datetime-local" />
+            <span asp-validation-for="Event.StartDate" class="field-validation-error"></span>
+        </div>
+
+        @* End Date & Time *@
+        <div class="form-group">
+            <label asp-for="Event.EndDate">End Date & Time <span style="color:#C62828;">*</span></label>
+            <input asp-for="Event.EndDate" class="form-control" type="datetime-local" />
+            <span asp-validation-for="Event.EndDate" class="field-validation-error"></span>
+        </div>
+
+        @* Image — Upload or URL *@
+        <div class="form-group">
+            <label>Image (optional)</label>
+
+            @* Show current image if one exists *@
+            @if (!string.IsNullOrEmpty(Model.Event.ImageUrl))
+            {
+                <div style="margin-bottom: 0.75rem;">
+                    <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.25rem;">
+                        Current image:
+                    </p>
+                    <img src="@Model.Event.ImageUrl" alt="Current image"
+                         style="max-width: 200px; max-height: 150px; border-radius: 6px; border: 1px solid #ddd;" />
+                </div>
+            }
+
+            <div style="margin-bottom: 0.5rem;">
+                <label for="ImageUpload" style="font-size: 0.9rem; font-weight: 500;">
+                    Upload a new image:
+                </label>
+                <input type="file" name="ImageUpload" id="ImageUpload" class="form-control"
+                       accept="image/*" />
+            </div>
+            <div>
+                <label asp-for="Event.ImageUrl" style="font-size: 0.9rem; font-weight: 500;">
+                    Or enter an image URL:
+                </label>
+                <input asp-for="Event.ImageUrl" class="form-control" />
+                <span asp-validation-for="Event.ImageUrl" class="field-validation-error"></span>
+            </div>
+            <p class="text-muted" style="font-size: 0.8rem; margin-top: 0.25rem;">
+                If a new file is uploaded, it will replace the current image.
+            </p>
+        </div>
+
+        @* Published toggle *@
+        <div class="form-group">
+            <div class="form-check">
+                <input asp-for="Event.IsPublished" type="checkbox" />
+                <label asp-for="Event.IsPublished">Publish event (visible to public)</label>
+            </div>
+        </div>
+
+        @* Form actions *@
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+                Save Changes
+            </button>
+            <a asp-page="/Events/Index" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.20.0/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+}

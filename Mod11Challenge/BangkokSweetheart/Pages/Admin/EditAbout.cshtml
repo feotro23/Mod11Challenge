@@ -1,0 +1,55 @@
+@page
+@model BangkokSweetheart.Pages.Admin.EditAboutModel
+@{
+    ViewData["Title"] = "Edit About Page";
+}
+
+<h1>Edit About Page</h1>
+<p class="text-muted">Update the text content displayed on the About page.</p>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<div class="form-container">
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        @for (int i = 0; i < Model.Sections.Count; i++)
+        {
+            <input type="hidden" asp-for="Sections[i].Id" />
+            <input type="hidden" asp-for="Sections[i].PageKey" />
+            <input type="hidden" asp-for="Sections[i].SectionKey" />
+            <input type="hidden" asp-for="Sections[i].Label" />
+
+            <div class="form-group">
+                <label asp-for="Sections[i].Content">
+                    @Model.Sections[i].Label
+                </label>
+                @if (Model.Sections[i].Content.Length > 100)
+                {
+                    <textarea asp-for="Sections[i].Content" class="form-control" rows="4"></textarea>
+                }
+                else
+                {
+                    <input asp-for="Sections[i].Content" class="form-control" />
+                }
+                <span asp-validation-for="Sections[i].Content" class="field-validation-error"></span>
+            </div>
+        }
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">
+                Save Changes
+            </button>
+            <a asp-page="/About" class="btn btn-outline">View About Page</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.20.0/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+}

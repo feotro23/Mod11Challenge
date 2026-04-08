@@ -1,0 +1,60 @@
+@page "{id:int}"
+@model BangkokSweetheart.Pages.Sweets.DeleteModel
+@{
+    ViewData["Title"] = $"Delete: {Model.Sweet.Name}";
+}
+
+<h1>Delete Sweet</h1>
+
+<div class="form-container">
+    <div class="alert alert-warning">
+        ⚠️ Are you sure you want to permanently delete this sweet?
+        This action cannot be undone.
+    </div>
+
+    @* Display the sweet details so the admin knows exactly what they're deleting *@
+    <div style="margin: 1.5rem 0; padding: 1.5rem; background: var(--bs-cream); border-radius: var(--radius-sm);">
+        <h3 style="margin-bottom: 0.25rem;">@Model.Sweet.Name</h3>
+        <span class="card-category">@Model.Sweet.Category</span>
+        <p class="text-muted" style="margin-top: 0.75rem;">@Model.Sweet.Description</p>
+        <div style="display: flex; gap: 1.5rem; margin-top: 1rem;">
+            <div>
+                <strong>Price:</strong> $@Model.Sweet.Price.ToString("F2")
+            </div>
+            <div>
+                <strong>Stock:</strong> @Model.Sweet.StockQuantity
+            </div>
+            <div>
+                <strong>Status:</strong>
+                @(Model.Sweet.IsAvailable ? "Available" : "Unavailable")
+            </div>
+        </div>
+    </div>
+
+    @* Warning if orders exist *@
+    @if (Model.HasOrders)
+    {
+        <div class="alert alert-danger">
+            🚫 This sweet has existing customer orders and <strong>cannot be deleted</strong>.
+            Consider marking it as unavailable instead.
+        </div>
+        <a asp-page="/Sweets/Edit" asp-route-id="@Model.Sweet.Id"
+           class="btn btn-primary">Edit Instead</a>
+        <a asp-page="/Sweets/Index" class="btn btn-outline" style="margin-left: 0.5rem;">
+            Go Back
+        </a>
+    }
+    else
+    {
+        @* Confirmation form — POST triggers the actual deletion *@
+        <form method="post">
+            <input type="hidden" asp-for="Sweet.Id" />
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-danger">
+                    Yes, Delete Permanently
+                </button>
+                <a asp-page="/Sweets/Index" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    }
+</div>

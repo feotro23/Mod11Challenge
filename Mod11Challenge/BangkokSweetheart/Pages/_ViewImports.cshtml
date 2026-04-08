@@ -1,0 +1,17 @@
+﻿@* ============================================================
+   _ViewImports.cshtml
+   ============================================================
+   This file is automatically applied to ALL Razor Pages.
+   It imports namespaces and enables Tag Helpers so we can use
+   <form asp-page="..."> syntax instead of raw HTML.
+   ============================================================ *@
+
+@using BangkokSweetheart
+@using BangkokSweetheart.Models
+@using BangkokSweetheart.Data
+@using Microsoft.AspNetCore.Identity
+
+@namespace BangkokSweetheart.Pages
+
+@* Enable ASP.NET Core Tag Helpers across all pages *@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

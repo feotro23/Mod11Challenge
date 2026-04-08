@@ -1,0 +1,80 @@
+@page
+@model BangkokSweetheart.Pages.Sweets.IndexModel
+@{
+    ViewData["Title"] = "Manage Sweets";
+}
+
+<div class="flex-between" style="margin-bottom: 1.5rem;">
+    <div>
+        <h1>Manage Sweets</h1>
+        <p class="text-muted">
+            Admin dashboard — add, edit, or remove items from the menu.
+            @if (Model.PendingOrderCount > 0)
+            {
+                <span class="badge badge-soldout" style="margin-left: 0.5rem;">
+                    @Model.PendingOrderCount pending orders
+                </span>
+            }
+        </p>
+    </div>
+    <a asp-page="/Sweets/Create" class="btn btn-primary">+ Add New Sweet</a>
+</div>
+
+@* Success/error messages from Create/Edit/Delete operations *@
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">✅ @TempData["SuccessMessage"]</div>
+}
+
+@if (Model.Sweets.Any())
+{
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var sweet in Model.Sweets)
+                {
+                    <tr>
+                        <td><strong>@sweet.Name</strong></td>
+                        <td>@sweet.Category</td>
+                        <td>$@sweet.Price.ToString("F2")</td>
+                        <td>@sweet.StockQuantity</td>
+                        <td>
+                            @if (sweet.IsAvailable)
+                            {
+                                <span class="badge badge-available">Available</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-soldout">Unavailable</span>
+                            }
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a asp-page="/Sweets/Edit" asp-route-id="@sweet.Id"
+                                   class="btn btn-sm btn-outline">Edit</a>
+                                <a asp-page="/Sweets/Delete" asp-route-id="@sweet.Id"
+                                   class="btn btn-sm btn-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        No sweets in the database yet. Click "Add New Sweet" to get started.
+    </div>
+}

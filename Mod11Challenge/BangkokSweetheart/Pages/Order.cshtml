@@ -1,0 +1,207 @@
+@page
+@model BangkokSweetheart.Pages.OrderModel
+@using BangkokSweetheart.Models
+@{
+    ViewData["Title"] = "Pre-Order";
+}
+
+<h1>@Model.GetContent("PageTitle", "Pre-Order Sweets")</h1>
+<p class="text-muted">
+    @Model.GetContent("PageSubtitle", "Reserve your favorites before the next pop-up.")
+</p>
+
+@* ===== NEXT UPCOMING EVENT ===== *@
+@if (Model.NextEvent != null)
+{
+    <section style="margin-bottom: 2rem;">
+        <h2 class="section-title">@Model.GetContent("EventHeading", "Next Pop-Up")</h2>
+        <p class="text-muted" style="font-size: 0.9rem;">
+            @Model.GetContent("EventSubtext", "Your order will be ready for pickup at this event.")
+        </p>
+        <div class="card" style="border-left: 4px solid var(--bs-gold); margin-top: 1rem;">
+            <div class="card-body" style="padding: 1.25rem;">
+                <span class="card-category">
+                    @Model.NextEvent.StartDate.ToString("dddd, MMMM d, yyyy")
+                </span>
+                <h3 class="card-title" style="font-size: 1.1rem;">@Model.NextEvent.Name</h3>
+                <div style="font-size: 0.85rem; color: var(--bs-warm-gray); margin-top: 0.5rem;">
+                    <div>@Model.NextEvent.StartDate.ToString("h:mm tt") &ndash; @Model.NextEvent.EndDate.ToString("h:mm tt")</div>
+                    <div>@Model.NextEvent.Location</div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+@* ===== SUCCESS MESSAGE WITH VENMO PAYMENT INSTRUCTIONS ===== *@
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+
+    @if (TempData["OrderId"] != null && TempData["OrderTotal"] != null)
+    {
+        var orderId = TempData["OrderId"];
+        var orderSubtotal = TempData["OrderSubtotal"];
+        var orderTax = TempData["OrderTax"];
+        var orderTotal = TempData["OrderTotal"];
+        var venmoUser = Model.GetContent("VenmoUsername", "@@Miley_Page");
+
+        <div style="border: 2px solid var(--bs-gold); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem; background: var(--bs-warm-white);">
+            <h3 style="margin-bottom: 0.75rem; color: var(--bs-charcoal);">Complete Your Payment</h3>
+            <p style="margin-bottom: 1rem;">
+                Send <strong>$@orderTotal</strong> via Venmo to complete your order.
+            </p>
+            <div style="background: var(--bs-light-gray); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1rem;">
+                <div style="font-size: 0.9rem; margin-bottom: 0.5rem;"><strong>Venmo:</strong> @venmoUser</div>
+                <div style="font-size: 0.9rem; margin-bottom: 0.25rem;"><strong>Subtotal:</strong> $@orderSubtotal</div>
+                <div style="font-size: 0.9rem; margin-bottom: 0.25rem;"><strong>Tax (7.375%):</strong> $@orderTax</div>
+                <div style="font-size: 0.9rem; margin-bottom: 0.5rem;"><strong>Total:</strong> $@orderTotal</div>
+                <div style="font-size: 0.9rem;"><strong>Note:</strong> Include "Order #@orderId" in your Venmo message</div>
+            </div>
+            <p class="text-muted" style="font-size: 0.85rem;">
+                Your order will be confirmed once we verify your payment. You can track your order status on the
+                <a asp-page="/TrackOrder">Track Order</a> page.
+            </p>
+        </div>
+    }
+}
+
+@* ===== REFUND POLICY ===== *@
+<div style="background: var(--bs-light-gray); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 2rem; font-size: 0.85rem;">
+    <strong>Refund Policy:</strong>
+    @Model.GetContent("RefundPolicy", "No refunds within 5 days of the event. No refunds for orders not picked up at the event. All sales final after the refund window closes.")
+</div>
+
+@* ===== ORDER FORM ===== *@
+<div class="form-container">
+    <h2 style="margin-bottom: 0.5rem;">@Model.GetContent("FormHeading", "Place Your Order")</h2>
+    <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 1.5rem;">
+        Fields marked with <span style="color: var(--bs-coral);">*</span> are required.
+    </p>
+
+    <form method="post">
+        @* ---- VALIDATION SUMMARY ---- *@
+        <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+        @* ---- CUSTOMER NAME ---- *@
+        <div class="form-group">
+            <label asp-for="CustomerName">
+                Your Name <span style="color: var(--bs-coral);">*</span>
+            </label>
+            <input asp-for="CustomerName" class="form-control"
+                   placeholder="e.g., Somchai Phakdee" />
+            <span asp-validation-for="CustomerName" class="field-validation-error"></span>
+        </div>
+
+        @* ---- EMAIL ---- *@
+        <div class="form-group">
+            <label asp-for="Email">
+                Email Address <span style="color: var(--bs-coral);">*</span>
+            </label>
+            <input asp-for="Email" class="form-control" type="email"
+                   placeholder="you@example.com" />
+            <span asp-validation-for="Email" class="field-validation-error"></span>
+        </div>
+
+        @* ---- PHONE (Optional) ---- *@
+        <div class="form-group">
+            <label asp-for="PhoneNumber">Phone Number</label>
+            <input asp-for="PhoneNumber" class="form-control" type="tel"
+                   placeholder="(612) 555-0123" />
+            <span asp-validation-for="PhoneNumber" class="field-validation-error"></span>
+        </div>
+
+        @* ---- SWEET SELECTION ---- *@
+        <div class="form-group">
+            <label style="font-size: 1.05rem; font-weight: 600;">
+                @Model.GetContent("SweetsLabel", "Choose Your Sweets") <span style="color: var(--bs-coral);">*</span>
+            </label>
+            <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.75rem;">
+                @Model.GetContent("SweetsHelpText", "Set the quantity for each sweet you'd like to order (max 12 each). Leave at 0 for items you don't want.")
+            </p>
+
+            @if (Model.AvailableSweets.Any())
+            {
+                var currentCategory = (SweetCategory?)null;
+                foreach (var sweet in Model.AvailableSweets)
+                {
+                    if (sweet.Category != currentCategory)
+                    {
+                        currentCategory = sweet.Category;
+                        var categoryLabel = sweet.Category switch
+                        {
+                            SweetCategory.Cookie => "Cookies",
+                            SweetCategory.SweetRoll => "Sweet Rolls",
+                            SweetCategory.CustardBun => "Custard Buns",
+                            _ => sweet.Category.ToString()
+                        };
+                        <h3 style="font-size: 0.95rem; font-weight: 600; margin-top: 1.25rem; margin-bottom: 0.5rem; color: var(--bs-gold-dark);">
+                            @categoryLabel
+                        </h3>
+                    }
+
+                    var imgSrc = !string.IsNullOrEmpty(sweet.ImageUrl) ? sweet.ImageUrl :
+                                 sweet.Name.Contains("Ube") ? "/Images/UbePistachio_Cookie.png" :
+                                 sweet.Name.Contains("Campfire") || sweet.Name.Contains("Chai") ? "/Images/Campfire_Chai_Cookie.png" :
+                                 "/Images/BangkokSweetheart_Current_Sweets.png";
+
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem; border: 1px solid #eee; border-radius: 8px; margin-bottom: 0.5rem;">
+                        <img src="@imgSrc" alt="@sweet.Name"
+                             style="width: 60px; height: 60px; border-radius: 6px; object-fit: cover; flex-shrink: 0;" />
+
+                        @* Sweet info *@
+                        <div style="flex: 1; min-width: 0;">
+                            <div style="font-weight: 600;">@sweet.Name</div>
+                            <div class="text-muted" style="font-size: 0.8rem;">
+                                $@sweet.Price.ToString("F2") &middot; @sweet.StockQuantity left
+                            </div>
+                        </div>
+
+                        @* Quantity input *@
+                        <div style="flex-shrink: 0; width: 80px;">
+                            <input type="number" name="SweetQuantities[@sweet.Id]"
+                                   value="@(Model.SweetQuantities.ContainsKey(sweet.Id) ? Model.SweetQuantities[sweet.Id] : 0)"
+                                   min="0" max="@Math.Min(12, sweet.StockQuantity)"
+                                   class="form-control" style="text-align: center;" />
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    No sweets are currently available for pre-order. Check back soon!
+                </div>
+            }
+        </div>
+
+        @* ---- SPECIAL NOTES ---- *@
+        <div class="form-group">
+            <label asp-for="Notes">Special Notes</label>
+            <textarea asp-for="Notes" class="form-control" rows="3"
+                      placeholder="Any allergies or special requests?"></textarea>
+            <span asp-validation-for="Notes" class="field-validation-error"></span>
+        </div>
+
+        @* ---- VENMO PAYMENT INFO ---- *@
+        <div style="background: var(--bs-gold-light); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem; font-size: 0.9rem;">
+            <strong>Payment via Venmo:</strong> After placing your order, you'll be shown instructions to send payment via Venmo to
+            <strong>@Model.GetContent("VenmoUsername", "@@Miley_Page")</strong>.
+            Your order will be confirmed once payment is verified.
+        </div>
+
+        @* ---- SUBMIT BUTTON ---- *@
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+            Place Order
+        </button>
+    </form>
+</div>
+
+@* ===== CLIENT-SIDE VALIDATION SCRIPTS ===== *@
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.20.0/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+}

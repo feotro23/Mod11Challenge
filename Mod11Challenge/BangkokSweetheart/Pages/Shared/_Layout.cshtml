@@ -1,0 +1,125 @@
+﻿@* ============================================================
+   _Layout.cshtml — Shared Layout Template
+   ============================================================
+   This layout wraps every page with a consistent header (navbar),
+   main content area, and footer. It also loads global CSS and
+   Google Fonts. Razor Pages render into @RenderBody().
+   ============================================================ *@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Bangkok Sweetheart</title>
+
+    <!-- Google Fonts: Playfair Display (display) + DM Sans (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap"
+          rel="stylesheet" />
+
+    <!-- Site Stylesheet -->
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <!-- ===== NAVIGATION BAR ===== -->
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <!-- Brand/Logo -->
+            <a class="navbar-brand" asp-page="/Index">
+                <img src="/Images/BangkokSweetheart_Logo.jpg" alt="Bangkok Sweetheart Logo" class="navbar-logo" />
+                Bangkok Sweetheart
+            </a>
+
+            <!-- Navigation Links -->
+            <ul class="nav-links">
+                <li><a asp-page="/Index">Home</a></li>
+                <li><a asp-page="/Menu">Menu</a></li>
+                <li><a asp-page="/Order">Order</a></li>
+                <li><a asp-page="/TrackOrder">Track Order</a></li>
+                <li><a asp-page="/UpcomingEvents">Events</a></li>
+                <li><a asp-page="/About">About</a></li>
+
+                @* Admin dropdown — single "Manage" button with all admin pages *@
+                @if (User.IsInRole("Admin"))
+                {
+                    <li class="nav-dropdown">
+                        <button class="nav-dropdown-toggle" onclick="this.parentElement.classList.toggle('open')">
+                            Manage ▾
+                        </button>
+                        <ul class="nav-dropdown-menu">
+                            <li><a asp-page="/Admin/EditHome">Home</a></li>
+                            <li><a asp-page="/Sweets/Index">Menu</a></li>
+                            <li><a asp-page="/Events/Index">Events</a></li>
+                            <li><a asp-page="/Admin/EditOrder">Order Page</a></li>
+                            <li><a asp-page="/Admin/ManageOrders">View Orders</a></li>
+                            <li><a asp-page="/Admin/EditAbout">About</a></li>
+                        </ul>
+                    </li>
+                }
+            </ul>
+
+            <!-- Authentication Links -->
+            <div class="nav-auth">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <!-- Show username and logout for authenticated users -->
+                    <span class="text-muted" style="font-size: 0.85rem;">
+                        @User.Identity.Name
+                    </span>
+                    <form asp-page="/Account/Logout" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-outline">Logout</button>
+                    </form>
+                }
+                else
+                {
+                    <!-- Show login/register links for anonymous users -->
+                    <a asp-page="/Account/Login" class="btn btn-sm btn-outline">Login</a>
+                    <a asp-page="/Account/Register" class="btn btn-sm btn-primary">Sign Up</a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN CONTENT (Each page renders here) ===== -->
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img src="/Images/BangkokSweetheart_Logo.jpg" alt="Bangkok Sweetheart Logo" class="navbar-logo" />
+                Bangkok Sweetheart
+            </div>
+            <p>Thai-inspired sweets pop-up in Minneapolis / St. Paul, Minnesota</p>
+            <div style="margin-top: 0.75rem;">
+                <a href="https://www.instagram.com/bangkoksweetheart/" target="_blank" rel="noopener noreferrer"
+                   style="color: var(--bs-coral); text-decoration: none; font-weight: 500;">
+                    Instagram &#x2197;
+                </a>
+            </div>
+            <p style="font-size: 0.85rem; margin-top: 0.5rem;">
+                &copy; @DateTime.Now.Year Bangkok Sweetheart &middot;
+                Built with ASP.NET Core Razor Pages
+            </p>
+        </div>
+    </footer>
+
+    @* Close admin dropdown when clicking outside *@
+    <script>
+        document.addEventListener('click', function (e) {
+            document.querySelectorAll('.nav-dropdown.open').forEach(function (dropdown) {
+                if (!dropdown.contains(e.target)) {
+                    dropdown.classList.remove('open');
+                }
+            });
+        });
+    </script>
+
+    @* Allow individual pages to inject scripts at the bottom *@
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

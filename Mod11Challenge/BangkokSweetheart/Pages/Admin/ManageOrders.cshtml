@@ -1,0 +1,173 @@
+@page
+@model BangkokSweetheart.Pages.Admin.ManageOrdersModel
+@using BangkokSweetheart.Models
+@{
+    ViewData["Title"] = "Manage Orders";
+}
+
+<div class="flex-between" style="margin-bottom: 1.5rem;">
+    <div>
+        <h1>Manage Orders</h1>
+        <p class="text-muted">
+            View submitted orders, update their status, or delete them.
+        </p>
+    </div>
+    <a asp-page="/Admin/EditOrder" class="btn btn-outline">Edit Order Page Text</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+@if (Model.Orders.Any())
+{
+    foreach (var order in Model.Orders)
+    {
+        var statusClass = order.Status switch
+        {
+            OrderStatus.Pending => "badge-soldout",
+            OrderStatus.Confirmed => "badge-available",
+            OrderStatus.Ready => "badge-available",
+            OrderStatus.Completed => "badge-available",
+            OrderStatus.Cancelled => "badge-soldout",
+            _ => ""
+        };
+
+        <div style="border: 1px solid #eee; border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem;">
+            @* Order header *@
+            <div class="flex-between" style="margin-bottom: 0.75rem;">
+                <div>
+                    <strong style="font-size: 1.05rem;">Order #@order.Id</strong>
+                    <span class="badge @statusClass" style="margin-left: 0.5rem;">@order.Status</span>
+                </div>
+                <span class="text-muted" style="font-size: 0.85rem;">
+                    @order.OrderDate.ToString("MMM d, yyyy h:mm tt")
+                </span>
+            </div>
+
+            @* Event and payment info *@
+            <div style="display: flex; gap: 1rem; font-size: 0.85rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                @if (order.Event != null)
+                {
+                    <span class="badge" style="background: var(--bs-gold-light); color: var(--bs-charcoal);">@order.Event.Name</span>
+                }
+                <span class="badge @(order.PaymentConfirmed ? "badge-available" : "badge-soldout")">
+                    @(order.PaymentConfirmed ? "Paid" : "Awaiting Payment")
+                </span>
+            </div>
+
+            @* Customer info *@
+            <div style="display: flex; gap: 2rem; font-size: 0.9rem; margin-bottom: 0.75rem;">
+                <div><strong>Name:</strong> @order.CustomerName</div>
+                <div><strong>Email:</strong> @order.Email</div>
+                @if (!string.IsNullOrEmpty(order.PhoneNumber))
+                {
+                    <div><strong>Phone:</strong> @order.PhoneNumber</div>
+                }
+            </div>
+
+            @* Order items *@
+            <div class="table-container" style="margin-bottom: 0.75rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sweet</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            decimal orderTotal = 0;
+                        }
+                        @foreach (var item in order.Items)
+                        {
+                            var subtotal = (item.Sweet?.Price ?? 0) * item.Quantity;
+                            orderTotal += subtotal;
+                            <tr>
+                                <td>@(item.Sweet?.Name ?? "Unknown")</td>
+                                <td>@item.Quantity</td>
+                                <td>$@((item.Sweet?.Price ?? 0).ToString("F2"))</td>
+                                <td>$@subtotal.ToString("F2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        @{
+                            var tax = Math.Round(orderTotal * 0.07375m, 2);
+                            var grandTotal = orderTotal + tax;
+                        }
+                        <tr>
+                            <td colspan="3" style="text-align: right;">Subtotal:</td>
+                            <td>$@orderTotal.ToString("F2")</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="text-align: right;">Tax (7.375%):</td>
+                            <td>$@tax.ToString("F2")</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="text-align: right; font-weight: 600;">Total:</td>
+                            <td style="font-weight: 600;">$@grandTotal.ToString("F2")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            @* Notes *@
+            @if (!string.IsNullOrEmpty(order.Notes))
+            {
+                <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.75rem;">
+                    <strong>Notes:</strong> @order.Notes
+                </p>
+            }
+
+            @* Actions *@
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                @if (order.Status == OrderStatus.Pending && !order.PaymentConfirmed)
+                {
+                    <form method="post" asp-page-handler="ConfirmPayment" style="display:inline;">
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <button type="submit" class="btn btn-sm btn-primary">Confirm Payment</button>
+                    </form>
+                }
+                @if (order.Status == OrderStatus.Confirmed)
+                {
+                    <form method="post" asp-page-handler="UpdateStatus" style="display:inline;">
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <input type="hidden" name="status" value="@OrderStatus.Ready" />
+                        <button type="submit" class="btn btn-sm btn-primary">Mark Ready</button>
+                    </form>
+                }
+                @if (order.Status == OrderStatus.Ready)
+                {
+                    <form method="post" asp-page-handler="UpdateStatus" style="display:inline;">
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <input type="hidden" name="status" value="@OrderStatus.Completed" />
+                        <button type="submit" class="btn btn-sm btn-primary">Complete</button>
+                    </form>
+                }
+                @if (order.Status != OrderStatus.Cancelled && order.Status != OrderStatus.Completed)
+                {
+                    <form method="post" asp-page-handler="UpdateStatus" style="display:inline;">
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <input type="hidden" name="status" value="@OrderStatus.Cancelled" />
+                        <button type="submit" class="btn btn-sm btn-outline">Cancel</button>
+                    </form>
+                }
+                <form method="post" asp-page-handler="Delete" style="display:inline;"
+                      onsubmit="return confirm('Delete order #@order.Id? This cannot be undone.');">
+                    <input type="hidden" name="id" value="@order.Id" />
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="alert alert-info">
+        No orders have been submitted yet.
+    </div>
+}

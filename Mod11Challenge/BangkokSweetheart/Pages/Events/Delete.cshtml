@@ -1,0 +1,47 @@
+@page "{id:int}"
+@model BangkokSweetheart.Pages.Events.DeleteModel
+@{
+    ViewData["Title"] = $"Delete: {Model.Event.Name}";
+}
+
+<h1>Delete Event</h1>
+
+<div class="form-container">
+    <div class="alert alert-warning">
+        Are you sure you want to permanently delete this event?
+        This action cannot be undone.
+    </div>
+
+    @* Display the event details so the admin knows exactly what they're deleting *@
+    <div style="margin: 1.5rem 0; padding: 1.5rem; background: var(--bs-cream); border-radius: var(--radius-sm);">
+        <h3 style="margin-bottom: 0.25rem;">@Model.Event.Name</h3>
+        <span class="card-category">
+            @Model.Event.StartDate.ToString("dddd, MMMM d, yyyy")
+        </span>
+        <p class="text-muted" style="margin-top: 0.75rem;">@Model.Event.Description</p>
+        <div style="display: flex; gap: 1.5rem; margin-top: 1rem;">
+            <div>
+                <strong>Time:</strong>
+                @Model.Event.StartDate.ToString("h:mm tt") &ndash; @Model.Event.EndDate.ToString("h:mm tt")
+            </div>
+            <div>
+                <strong>Location:</strong> @Model.Event.Location
+            </div>
+            <div>
+                <strong>Status:</strong>
+                @(Model.Event.IsPublished ? "Published" : "Draft")
+            </div>
+        </div>
+    </div>
+
+    @* Confirmation form — POST triggers the actual deletion *@
+    <form method="post">
+        <input type="hidden" asp-for="Event.Id" />
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-danger">
+                Yes, Delete Permanently
+            </button>
+            <a asp-page="/Events/Index" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>

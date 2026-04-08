@@ -1,0 +1,100 @@
+@page
+@model BangkokSweetheart.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+@* ===== HERO SECTION ===== *@
+<section class="hero">
+    <span class="tagline">@Model.GetContent("HeroTagline", "Pop-up Bakery")</span>
+    <img src="/Images/BangkokSweetheart_Logo.jpg" alt="Bangkok Sweetheart" class="hero-logo" />
+    <p class="subtitle">
+        @Model.GetContent("HeroSubtitle", "Thai-inspired cookies and sweet rolls made with love.")
+    </p>
+    <div style="display: flex; gap: 1rem; justify-content: center; position: relative;">
+        <a asp-page="/Menu" class="btn btn-primary">View Our Menu</a>
+        <a asp-page="/Order" class="btn btn-secondary">Pre-Order Now</a>
+    </div>
+</section>
+
+@* ===== STATS ROW ===== *@
+<div class="stats-row">
+    <div class="stat-item">
+        <div class="stat-number">@Model.TotalSweets</div>
+        <div class="stat-label">Signature Sweets</div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-number">@Model.SweetRollCount</div>
+        <div class="stat-label">Sweet Roll Flavors</div>
+    </div>
+    <div class="stat-item">
+        <div class="stat-number">@Model.CookieCount</div>
+        <div class="stat-label">Cookie Varieties</div>
+    </div>
+</div>
+
+@* ===== FEATURED SWEETS ===== *@
+<section class="featured-section">
+    <div class="section-header">
+        <h2 class="section-title">Featured Sweets</h2>
+        <a asp-page="/Menu" class="btn btn-sm btn-outline">See All →</a>
+    </div>
+
+    @if (Model.FeaturedSweets.Any())
+    {
+        <div class="card-grid">
+            @foreach (var sweet in Model.FeaturedSweets)
+            {
+                <div class="card">
+                    @* Display image — use the sweet's ImageUrl if set, otherwise fall back to defaults *@
+                    <div class="card-image-placeholder @sweet.Category.ToString().ToLower()" style="background: none; overflow: hidden;">
+                        @{
+                            string imageUrl = !string.IsNullOrEmpty(sweet.ImageUrl) ? sweet.ImageUrl :
+                                            sweet.Name.Contains("Ube") ? "/Images/UbePistachio_Cookie.png" :
+                                            sweet.Name.Contains("Campfire") || sweet.Name.Contains("Chai") ? "/Images/Campfire_Chai_Cookie.png" :
+                                            "/Images/BangkokSweetheart_Current_Sweets.png";
+                        }
+                        <img src="@imageUrl" alt="@sweet.Name" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="card-body">
+                        <span class="card-category">@sweet.Category</span>
+                        <h3 class="card-title">@sweet.Name</h3>
+                        <p class="card-description">@sweet.Description</p>
+                    </div>
+                    <div class="card-footer">
+                        <span class="card-price">$@sweet.Price.ToString("F2")</span>
+                        @if (sweet.IsAvailable && sweet.StockQuantity > 0)
+                        {
+                            <span class="badge badge-available">Available</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-soldout">Sold Out</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-muted text-center">
+            No featured sweets at the moment — check back before the next pop-up!
+        </p>
+    }
+</section>
+
+@* ===== ABOUT TEASER ===== *@
+<section class="about-grid" style="margin-top: 4rem;">
+    <div class="about-text">
+        <h2>@Model.GetContent("AboutTitle", "What is Bangkok Sweetheart?")</h2>
+        <p>@Model.GetContent("AboutParagraph1")</p>
+        <p>@Model.GetContent("AboutParagraph2")</p>
+        <a asp-page="/About" class="btn btn-outline" style="margin-top: 0.5rem;">
+            Learn More About Us →
+        </a>
+    </div>
+    <div class="about-image" style="min-height: 300px; overflow: hidden; border-radius: 8px;">
+        <img src="/Images/BangkokSweetheart_Article.png" alt="Bangkok Sweetheart" style="width: 100%; height: 100%; object-fit: cover;">
+    </div>
+</section>

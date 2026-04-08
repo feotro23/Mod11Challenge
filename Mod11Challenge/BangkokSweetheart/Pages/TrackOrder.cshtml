@@ -1,0 +1,167 @@
+@page
+@model BangkokSweetheart.Pages.TrackOrderModel
+@using BangkokSweetheart.Models
+@{
+    ViewData["Title"] = "Track Order";
+}
+
+<h1>Track Your Order</h1>
+<p class="text-muted">
+    Enter the email address you used when placing your order to check its status.
+</p>
+
+@* ===== SEARCH FORM ===== *@
+<div class="form-container" style="margin-bottom: 2rem;">
+    <form method="get">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+            <div class="form-group" style="flex: 2; min-width: 200px; margin-bottom: 0;">
+                <label for="Email">Email Address</label>
+                <input type="email" name="Email" id="Email" value="@Model.Email"
+                       class="form-control" placeholder="you@example.com" required />
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 120px; margin-bottom: 0;">
+                <label for="OrderId">Order # (optional)</label>
+                <input type="number" name="OrderId" id="OrderId" value="@Model.OrderId"
+                       class="form-control" placeholder="e.g., 1" min="1" />
+            </div>
+            <div style="margin-bottom: 0;">
+                <button type="submit" class="btn btn-primary">Look Up</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@* ===== SEARCH RESULTS ===== *@
+@if (Model.HasSearched)
+{
+    if (Model.FoundOrders.Any())
+    {
+        <h2 class="section-title" style="margin-bottom: 1rem;">
+            Found @Model.FoundOrders.Count order(s)
+        </h2>
+
+        foreach (var order in Model.FoundOrders)
+        {
+            var statusClass = order.Status switch
+            {
+                OrderStatus.Pending => "badge-soldout",
+                OrderStatus.Confirmed => "badge-available",
+                OrderStatus.Ready => "badge-available",
+                OrderStatus.Completed => "badge-available",
+                OrderStatus.Cancelled => "badge-soldout",
+                _ => ""
+            };
+
+            var statusMessage = order.Status switch
+            {
+                OrderStatus.Pending => order.PaymentConfirmed
+                    ? "Your order is pending — we'll get to it soon!"
+                    : "Awaiting payment. Please send payment via Venmo to confirm your order.",
+                OrderStatus.Confirmed => "Your payment has been confirmed and your order is being prepared!",
+                OrderStatus.Ready => "Your order is ready for pickup!",
+                OrderStatus.Completed => "Your order has been picked up. Thank you!",
+                OrderStatus.Cancelled => "This order has been cancelled.",
+                _ => ""
+            };
+
+            <div style="border: 1px solid #eee; border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem;">
+                @* Order header *@
+                <div class="flex-between" style="margin-bottom: 0.75rem;">
+                    <div>
+                        <strong style="font-size: 1.05rem;">Order #@order.Id</strong>
+                        <span class="badge @statusClass" style="margin-left: 0.5rem;">@order.Status</span>
+                        <span class="badge @(order.PaymentConfirmed ? "badge-available" : "badge-soldout")" style="margin-left: 0.25rem;">
+                            @(order.PaymentConfirmed ? "Paid" : "Unpaid")
+                        </span>
+                    </div>
+                    <span class="text-muted" style="font-size: 0.85rem;">
+                        @order.OrderDate.ToString("MMM d, yyyy h:mm tt")
+                    </span>
+                </div>
+
+                @* Status message *@
+                <p style="font-size: 0.9rem; margin-bottom: 0.75rem; color: var(--bs-warm-gray);">
+                    @statusMessage
+                </p>
+
+                @* Event info *@
+                @if (order.Event != null)
+                {
+                    <div style="font-size: 0.85rem; margin-bottom: 0.75rem; padding: 0.5rem; background: var(--bs-light-gray); border-radius: var(--radius-sm);">
+                        <strong>Pickup at:</strong> @order.Event.Name —
+                        @order.Event.StartDate.ToString("MMM d, yyyy h:mm tt")
+                        at @order.Event.Location
+                    </div>
+                }
+
+                @* Order items *@
+                <div class="table-container" style="margin-bottom: 0.75rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sweet</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                decimal orderTotal = 0;
+                            }
+                            @foreach (var item in order.Items)
+                            {
+                                var subtotal = (item.Sweet?.Price ?? 0) * item.Quantity;
+                                orderTotal += subtotal;
+                                <tr>
+                                    <td>@(item.Sweet?.Name ?? "Unknown")</td>
+                                    <td>@item.Quantity</td>
+                                    <td>$@((item.Sweet?.Price ?? 0).ToString("F2"))</td>
+                                    <td>$@subtotal.ToString("F2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            @{
+                                var tax = Math.Round(orderTotal * 0.07375m, 2);
+                                var grandTotal = orderTotal + tax;
+                            }
+                            <tr>
+                                <td colspan="3" style="text-align: right;">Subtotal:</td>
+                                <td>$@orderTotal.ToString("F2")</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" style="text-align: right;">Tax (7.375%):</td>
+                                <td>$@tax.ToString("F2")</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" style="text-align: right; font-weight: 600;">Total:</td>
+                                <td style="font-weight: 600;">$@grandTotal.ToString("F2")</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                @* Notes *@
+                @if (!string.IsNullOrEmpty(order.Notes))
+                {
+                    <p class="text-muted" style="font-size: 0.85rem;">
+                        <strong>Notes:</strong> @order.Notes
+                    </p>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">
+            No orders found for that email address. Please check your email and try again.
+        </div>
+    }
+}
+else
+{
+    <div class="alert alert-info">
+        Enter your email address above to look up your orders.
+    </div>
+}

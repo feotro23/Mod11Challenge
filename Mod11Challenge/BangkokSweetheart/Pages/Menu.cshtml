@@ -1,0 +1,145 @@
+@page
+@model BangkokSweetheart.Pages.MenuModel
+@{
+    ViewData["Title"] = "Menu";
+}
+
+@* ===== PAGE HEADER ===== *@
+<h1>Our Menu</h1>
+<p class="text-muted">
+    Fresh-baked Thai-inspired sweets available at our next pop-up.
+    Items sell out fast — pre-order to guarantee yours!
+</p>
+
+@* ===== CATEGORY FILTER PILLS ===== *@
+<div class="filter-pills">
+    <a asp-page="/Menu" asp-route-diet="@Model.Diet"
+       class="filter-pill @(string.IsNullOrEmpty(Model.Category) ? "active" : "")">
+        All
+    </a>
+    <a asp-page="/Menu" asp-route-category="Cookie" asp-route-diet="@Model.Diet"
+       class="filter-pill @(Model.Category == "Cookie" ? "active" : "")">
+        Cookies
+    </a>
+    <a asp-page="/Menu" asp-route-category="SweetRoll" asp-route-diet="@Model.Diet"
+       class="filter-pill @(Model.Category == "SweetRoll" ? "active" : "")">
+        Sweet Rolls
+    </a>
+    <a asp-page="/Menu" asp-route-category="CustardBun" asp-route-diet="@Model.Diet"
+       class="filter-pill @(Model.Category == "CustardBun" ? "active" : "")">
+        Custard Buns
+    </a>
+</div>
+
+@* ===== DIETARY FILTER PILLS ===== *@
+@if (Model.AllDietaryTags.Any())
+{
+    <div class="filter-pills" style="margin-top: 0.5rem;">
+        <span class="text-muted" style="font-size: 0.85rem; margin-right: 0.5rem;">Dietary:</span>
+        <a asp-page="/Menu" asp-route-category="@Model.Category"
+           class="filter-pill @(string.IsNullOrEmpty(Model.Diet) ? "active" : "")"
+           style="font-size: 0.85rem; padding: 0.25rem 0.75rem;">
+            All
+        </a>
+        @foreach (var tag in Model.AllDietaryTags)
+        {
+            <a asp-page="/Menu" asp-route-category="@Model.Category" asp-route-diet="@tag"
+               class="filter-pill @(Model.Diet == tag ? "active" : "")"
+               style="font-size: 0.85rem; padding: 0.25rem 0.75rem;">
+                @tag
+            </a>
+        }
+    </div>
+}
+
+@* ===== RESULTS COUNT ===== *@
+<p class="text-muted" style="font-size: 0.9rem; margin-bottom: 1rem;">
+    Showing @Model.Sweets.Count item@(Model.Sweets.Count != 1 ? "s" : "")
+    @if (!string.IsNullOrEmpty(Model.Category))
+    {
+        <text> in <strong>@Model.Category</strong></text>
+    }
+    @if (!string.IsNullOrEmpty(Model.Diet))
+    {
+        <text> &middot; <strong>@Model.Diet</strong></text>
+    }
+</p>
+
+@* ===== SWEET CARDS GRID ===== *@
+@if (Model.Sweets.Any())
+{
+    <div class="card-grid">
+        @foreach (var sweet in Model.Sweets)
+        {
+            <div class="card" style="@(!sweet.IsAvailable ? "opacity: 0.65;" : "")">
+                <div class="card-image-placeholder @sweet.Category.ToString().ToLower()" style="background: none; overflow: hidden;">
+                    @{
+                        string imageUrl = !string.IsNullOrEmpty(sweet.ImageUrl) ? sweet.ImageUrl :
+                                        sweet.Name.Contains("Ube") ? "/Images/UbePistachio_Cookie.png" :
+                                        sweet.Name.Contains("Campfire") || sweet.Name.Contains("Chai") ? "/Images/Campfire_Chai_Cookie.png" :
+                                        "/Images/BangkokSweetheart_Current_Sweets.png";
+                    }
+                    <img src="@imageUrl" alt="@sweet.Name" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+
+                <div class="card-body">
+                    <span class="card-category">@sweet.Category</span>
+                    <h3 class="card-title">@sweet.Name</h3>
+                    <p class="card-description">@sweet.Description</p>
+                    @if (!string.IsNullOrEmpty(sweet.Ingredients))
+                    {
+                        <details style="margin-top: 0.5rem; font-size: 0.8rem;">
+                            <summary style="cursor: pointer; color: var(--bs-warm-gray); font-weight: 500;">Ingredients</summary>
+                            <p style="margin-top: 0.25rem; color: var(--bs-warm-gray); line-height: 1.4;">@sweet.Ingredients</p>
+                        </details>
+                    }
+                    @if (!string.IsNullOrEmpty(sweet.Allergens))
+                    {
+                        <div style="margin-top: 0.4rem; font-size: 0.75rem;">
+                            <strong style="color: var(--bs-coral);">Allergens:</strong>
+                            <span style="color: var(--bs-warm-gray);">@sweet.Allergens</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(sweet.DietaryTags))
+                    {
+                        <div style="margin-top: 0.4rem; display: flex; gap: 0.25rem; flex-wrap: wrap;">
+                            @foreach (var tag in sweet.DietaryTags.Split(',', StringSplitOptions.TrimEntries))
+                            {
+                                <span class="badge" style="background: var(--bs-light-gray); color: var(--bs-warm-gray); font-size: 0.7rem;">
+                                    @tag
+                                </span>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="card-footer">
+                    <span class="card-price">$@sweet.Price.ToString("F2")</span>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        @if (sweet.IsAvailable && sweet.StockQuantity > 0)
+                        {
+                            <span class="badge badge-available">
+                                @sweet.StockQuantity left
+                            </span>
+                            <a asp-page="/Order" asp-route-sweetId="@sweet.Id"
+                               class="btn btn-sm btn-primary">
+                                Order
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="badge badge-soldout">Sold Out</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center mt-3">
+        <p style="font-size: 1.1rem;">No sweets found matching your filters.</p>
+        <a asp-page="/Menu" class="btn btn-outline">View All Items</a>
+    </div>
+}

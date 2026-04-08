@@ -1,0 +1,68 @@
+@page
+@model BangkokSweetheart.Pages.AboutModel
+@{
+    ViewData["Title"] = "About Us";
+}
+
+<h1>About Bangkok Sweetheart</h1>
+
+<div class="about-grid" style="margin-top: 2rem;">
+    <div class="about-text">
+        <h2>Our Story</h2>
+        <p>@Model.GetContent("StoryParagraph1")</p>
+        <p>@Model.GetContent("StoryParagraph2")</p>
+        <p>@Model.GetContent("StoryParagraph3")</p>
+    </div>
+    <div class="about-image"
+         style="min-height: 350px; overflow: hidden; border-radius: 8px;">
+        <img src="/Images/BangkokSweetheart_New_Popup.png" alt="Bangkok Sweetheart Event" style="width: 100%; height: 100%; object-fit: cover;">
+    </div>
+</div>
+
+@* ===== VALUES / WHAT MAKES US DIFFERENT ===== *@
+<section style="margin-top: 3rem;">
+    <h2 class="section-title">What Makes Us Different</h2>
+
+    <div class="stats-row" style="margin-top: 1.5rem;">
+        <div class="stat-item">
+            <div class="stat-number" style="font-size: 2rem;">🌿</div>
+            <div class="stat-label" style="font-weight: 600; color: var(--bs-charcoal);">
+                @Model.GetContent("Value1Title", "Fresh Ingredients")
+            </div>
+            <p class="text-muted" style="font-size: 0.85rem; margin-top: 0.5rem;">
+                @Model.GetContent("Value1Text")
+            </p>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" style="font-size: 2rem;">🤝</div>
+            <div class="stat-label" style="font-weight: 600; color: var(--bs-charcoal);">
+                @Model.GetContent("Value2Title", "Community First")
+            </div>
+            <p class="text-muted" style="font-size: 0.85rem; margin-top: 0.5rem;">
+                @Model.GetContent("Value2Text")
+            </p>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" style="font-size: 2rem;">✨</div>
+            <div class="stat-label" style="font-weight: 600; color: var(--bs-charcoal);">
+                @Model.GetContent("Value3Title", "Small Batch")
+            </div>
+            <p class="text-muted" style="font-size: 0.85rem; margin-top: 0.5rem;">
+                @Model.GetContent("Value3Text")
+            </p>
+        </div>
+    </div>
+</section>
+
+@* ===== FIND US ===== *@
+<section style="margin-top: 3rem;">
+    <h2 class="section-title">Find Us</h2>
+    <div class="form-container" style="max-width: 500px; margin-top: 1.5rem;">
+        <p><strong>Location:</strong> @Model.GetContent("FindUsLocation")</p>
+        <p><strong>Schedule:</strong> @Model.GetContent("FindUsSchedule")</p>
+        <p><strong>Contact:</strong> @Model.GetContent("FindUsContact")</p>
+        <a asp-page="/Order" class="btn btn-primary" style="margin-top: 1rem;">
+            Pre-Order for Next Pop-Up →
+        </a>
+    </div>
+</section>

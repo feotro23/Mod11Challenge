@@ -1,0 +1,88 @@
+@page
+@model BangkokSweetheart.Pages.UpcomingEventsModel
+@{
+    ViewData["Title"] = "Events";
+}
+
+<h1>Upcoming Events</h1>
+<p class="text-muted">
+    Find us at pop-ups, farmers markets, and collaborations around the Twin Cities.
+    Pre-order your favorites so you don't miss out!
+</p>
+
+@if (Model.UpcomingEvents.Any())
+{
+    <div class="card-grid" style="margin-top: 1.5rem;">
+        @foreach (var evt in Model.UpcomingEvents)
+        {
+            <div class="card">
+                @if (!string.IsNullOrEmpty(evt.ImageUrl))
+                {
+                    <div class="card-image-placeholder" style="background: none; overflow: hidden;">
+                        <img src="@evt.ImageUrl" alt="@evt.Name" style="width: 100%; height: 100%; object-fit: cover;" />
+                    </div>
+                }
+                else
+                {
+                    <div class="card-image-placeholder" style="background: none; overflow: hidden;">
+                        <img src="/Images/BangkokSweetheart_New_Popup.png" alt="Bangkok Sweetheart Event" style="width: 100%; height: 100%; object-fit: cover;" />
+                    </div>
+                }
+
+                <div class="card-body">
+                    <span class="card-category">
+                        @evt.StartDate.ToString("dddd, MMMM d, yyyy")
+                    </span>
+                    <h3 class="card-title">@evt.Name</h3>
+                    <p class="card-description">@evt.Description</p>
+                    <div style="margin-top: 0.75rem; font-size: 0.9rem;">
+                        <strong>Time:</strong> @evt.StartDate.ToString("h:mm tt") &ndash; @evt.EndDate.ToString("h:mm tt")
+                    </div>
+                    <div style="font-size: 0.9rem; margin-top: 0.25rem;">
+                        <strong>Location:</strong> @evt.Location
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <span class="badge badge-available">Upcoming</span>
+                    <a asp-page="/Order" class="btn btn-sm btn-primary">Pre-Order</a>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info" style="margin-top: 1.5rem;">
+        No upcoming events scheduled yet. Check back soon — we're always planning something delicious!
+    </div>
+}
+
+@* ===== PAST EVENTS ===== *@
+@if (Model.PastEvents.Any())
+{
+    <section style="margin-top: 3rem;">
+        <h2 class="section-title">Past Events</h2>
+        <div class="table-container" style="margin-top: 1rem;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Date</th>
+                        <th>Location</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var evt in Model.PastEvents)
+                    {
+                        <tr style="opacity: 0.7;">
+                            <td><strong>@evt.Name</strong></td>
+                            <td>@evt.StartDate.ToString("MMM d, yyyy")</td>
+                            <td>@evt.Location</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
